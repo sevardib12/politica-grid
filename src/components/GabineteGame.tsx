@@ -496,7 +496,10 @@ export function GabineteGame({
                           className={`flex w-full items-center gap-3 px-3 py-2 text-left ${i === activo ? 'bg-gold/15' : 'hover:bg-white/5'}`}
                         >
                           <PoliticianAvatar politician={p} size={32} />
-                          <span className={`text-sm font-semibold ${i === activo ? 'text-gold' : 'text-slate-100'}`}>{p.nombre}</span>
+                          <span className="min-w-0">
+                            <span className={`block truncate text-sm font-semibold ${i === activo ? 'text-gold' : 'text-slate-100'}`}>{p.nombre}</span>
+                            {p.alias && <span className="block truncate text-xs italic text-slate-400">“{p.alias}”</span>}
+                          </span>
                         </button>
                       </li>
                     ))}

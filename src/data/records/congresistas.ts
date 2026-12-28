@@ -1,5 +1,5 @@
 // Congresistas de la Cámara y el Senado de 1998 a 2030 que faltaban en la base, tomados de Congreso
-// Visible (Uniandes, congresovisible.uniandes.edu.co): 1722 fichas nuevas y 65 complementos a fichas que ya existían.
+// Visible (Uniandes, congresovisible.uniandes.edu.co): 1717 fichas nuevas y 67 complementos a fichas que ya existían.
 //
 // Criterios de rigor:
 //   · Salen de las listas de congresistas de la Cámara y el Senado de los cuatrienios 1998–2002 a 2026–2030 y de
@@ -55,6 +55,8 @@ const P: Record<string, Partido> = {
   CCP: "Colombianas y Colombianos por la Paz",
   FC: "Fuerza Ciudadana",
   OC: "Opción Ciudadana",
+  PCC: "Partido Comunista Colombiano",
+  PRO: "Progresistas",
 }
 const partidosDe = (codigos: string): Partido[] =>
   codigos
@@ -283,7 +285,6 @@ export const congresistas: Politician[] = [
   c("elias-vidal-julio", "Julío Alberto Elías Vidal", 'M', "Caribe", 'U', 'SC', ["Córdoba"], '2010s-2020s'),
   c("mendez-hernandez-jorge", "Jorge Méndez Hernández", 'M', "Caribe", 'CR', 'C', ["San Andrés y Providencia"], '2010s-2020s'),
   c("jaypang-diaz-elizabeth", "Elizabeth Jaypang Díaz", 'F', "Caribe", 'PL', 'C', ["San Andrés y Providencia"], '2010s-2020s'),
-  c("ramirez-de-rincon-martha", "Martha Lucía Ramírez de Rincón", 'F', "Bogotá", 'U', 'S', [], '2000s'),
   c("moron-cuello-alvaro", "Álvaro Moron Cuello", 'M', "Caribe", '', 'C', ["Cesar"], '2000s'),
   c("reinales-agudelo-juan", "Juan Carlos Reinales Agudelo", 'M', "Eje Cafetero", 'PL', 'C', ["Risaralda"], '2010s-2020s'),
   c("arias-herrera-jose", "José Fredy Arias Herrera", 'M', "Eje Cafetero", 'PL', 'C', ["Risaralda"], '2020s'),
@@ -362,7 +363,7 @@ export const congresistas: Politician[] = [
   c("estefan-upegui-carlos", "Carlos Alberto Estefan Upegui", 'M', "Sin dato", '', 'S', [], '1990s-2000s', {"territorial":{"gobernador":["Tolima"]}}),
   c("valencia-medina-feliciano", "Feliciano Valencia Medina", 'M', "Cauca/Nariño", 'MAIS', 'S', [], '2010s-2020s'),
   c("figueroa-gonzalez-isabel", "Isabel María Figueroa González", 'F', "Sin dato", 'PL', 'S', [], '2000s'),
-  c("cardenas-chavez-juan", "Juan de Jesús Cárdenas Chavez", 'M', "Sin dato", 'OC', 'S', [], '2000s'),
+  c("cardenas-chavez-juan", "Juan de Jesús Cárdenas Chávez", 'M', "Sin dato", 'OC', 'S', [], '2000s'),
   c("chavarro-cuellar-carlos", "Carlos Ramiro Chavarro Cuéllar", 'M', "Bogotá", 'PC', 'SC', ["Huila"], '2000s-2010s'),
   c("marchena-jose", "José Joaquin Marchena", 'M', "Llanos/Amazonía", 'PL', 'C', ["Arauca"], '2010s-2020s'),
   c("artunduaga-ortiz-heberth", "Heberth Artunduaga Ortiz", 'M', "Sin dato", 'CR', 'C', ["Cundinamarca"], '2000s'),
@@ -391,7 +392,6 @@ export const congresistas: Politician[] = [
   c("triana-quintero-julio", "Julío César Triana Quintero", 'M', "Tolima/Huila", 'CR', 'C', ["Huila"], '2010s-2020s'),
   c("murcia-olaya-jorge", "Jorge Dilson \"tito\" Murcia Olaya", 'M', "Tolima/Huila", 'CR', 'C', ["Huila"], '2020s'),
   c("cortes-mendez-lucero", "Lucero Cortés Méndez", 'F', "Bogotá", 'U', 'C', ["Bogotá"], '2000s-2010s'),
-  c("torres-victoria-pablo", "Pablo Catatumbo Torres Victoria", 'M', "Valle del Cauca", 'COM', 'S', [], '2010s-2020s'),
   c("simanca-herrera-victoria", "Victoria Sandino Simanca Herrera", 'F', "Caribe", 'COM', 'S', [], '2010s-2020s'),
   c("lobo-silva-sandra", "Sandra Ramírez Lobo Silva", 'F', "Santanderes", 'COM', 'S', [], '2010s-2020s'),
   c("zuniga-iriarte-israel", "Israel Alberto Zúñiga Iriarte", 'M', "Caribe", 'COM', 'S', [], '2010s-2020s'),
@@ -985,7 +985,7 @@ export const congresistas: Politician[] = [
   c("vera-zapata-laura", "Laura Isabel Vera Zapata", 'F', "Valle del Cauca", 'PH', 'C', ["Valle del Cauca"], '2020s'),
   c("arizabaleta-corral-carlos", "Carlos Eduardo Arizabaleta Corral", 'M', "Valle del Cauca", 'PH', 'C', ["Valle del Cauca"], '2020s'),
   c("arizabaleta-fajardo-jaime", "Jaime Ignacio Arizabaleta Fajardo", 'M', "Valle del Cauca", 'CD', 'C', ["Valle del Cauca"], '2020s'),
-  c("chavez-rivera-luis", "Luis Alfonso Chavez Rivera", 'M', "Valle del Cauca", 'U', 'C', ["Valle del Cauca"], '2010s-2020s', {"territorial":{"diputado_asamblea":["Valle del Cauca"]}}),
+  c("chavez-rivera-luis", "Luis Alfonso Chávez Rivera", 'M', "Valle del Cauca", 'U', 'C', ["Valle del Cauca"], '2010s-2020s', {"territorial":{"diputado_asamblea":["Valle del Cauca"]}}),
   c("bedoya-rodriguez-jesus", "Jesús Armando Bedoya Rodríguez", 'M', "Eje Cafetero", '', 'C', ["Quindío"], '2020s'),
   c("espinosa-torres-oscar", "Óscar Fabián Espinosa Torres", 'M', "Llanos/Amazonía", 'ASI', 'C', ["Vaupés"], '2020s'),
   c("grisales-suarez-miguel", "Miguel Ángel Grisales Suárez", 'M', "Eje Cafetero", 'PH', 'C', ["Quindío"], '2020s'),
@@ -1021,10 +1021,9 @@ export const congresistas: Politician[] = [
   c("villamizar-ortiz-andres", "Andrés Felipe Villamizar Ortiz", 'M', "Bogotá", 'PL', 'C', ["Bogotá"], '2010s'),
   c("valencia-quijano-alexa", "Alexa Valencia Quijano", 'F', "Sin dato", '', 'C', [], '2000s'),
   c("valderrama-zabala-edgar", "Édgar Antonio Valderrama Zabala", 'M', "Sin dato", 'PC', 'C', ["Tolima"], '2000s', {"territorial":{"diputado_asamblea":["Tolima"]}}),
-  c("alvarado-chavez-carlos", "Carlos Enrique Alvarado Chavez", 'M', "Sin dato", 'CR', 'S', [], '2000s'),
+  c("alvarado-chavez-carlos", "Carlos Enrique Alvarado Chávez", 'M', "Sin dato", 'CR', 'S', [], '2000s'),
   c("abadia-campo-myriam", "Myriam Abadia Campo", 'F', "Sin dato", 'PL', 'C', ["Valle del Cauca"], '1990s-2000s'),
   c("acosta-lozano-carlos", "Carlos Eduardo Acosta Lozano", 'M', "Bogotá", 'CJL', 'C', ["Bogotá"], '1990s-2020s'),
-  c("acosta-medina-amilkar", "Amilkar David Acosta Medina", 'M', "Caribe", 'PL', 'S', [], '1990s-2000s'),
   c("acosta-sanchez-jesus", "Jesús Octavio Acosta Sánchez", 'M', "Sin dato", 'PC', 'S', [], '2000s'),
   c("adrada-aguilar-carlos", "Carlos Iván Adrada Aguilar", 'M', "Cauca/Nariño", 'PL', 'C', ["Cauca"], '1990s-2000s'),
   c("agudelo-gomez-german", "Germán Agudelo Gómez", 'M', "Sin dato", 'PC', 'C', ["Tolima"], '1990s-2000s'),
@@ -1169,7 +1168,7 @@ export const congresistas: Politician[] = [
   c("char-navas-david", "David Char Navas", 'M', "Caribe", 'CR,PL', 'SC', ["Atlántico"], '2000s'),
   c("chaux-mosquera-juan", "Juan José Chaux Mosquera", 'M', "Cauca/Nariño", 'PL', 'S', [], '1990s-2000s'),
   c("gomez-toro-jacobo", "Jacobo Faustino Gómez Toro", 'M', "Caribe", 'CDE', 'S', [], '2000s'),
-  c("chavez-cristancho-guillermo", "Guillermo Chavez Cristancho", 'M', "Santanderes", 'PC', 'S', [], '1990s-2000s'),
+  c("chavez-cristancho-guillermo", "Guillermo Chávez Cristancho", 'M', "Santanderes", 'PC', 'S', [], '1990s-2000s'),
   c("claros-polanco-jose", "José Ovidio Claros Polanco", 'M', "Bogotá", '', 'C', ["Bogotá"], '2000s'),
   c("clavijo-clavijo-orlando", "Orlando Alfonso Clavijo Clavijo", 'M', "Boyacá/Cundinamarca", 'PC', 'C', ["Cundinamarca"], '1990s-2010s'),
   c("baquero-sanabria-edilberto", "Edilberto Baquero Sanabria", 'M', "Sin dato", 'PC', 'C', ["Meta"], '1990s-2000s'),
@@ -1212,7 +1211,7 @@ export const congresistas: Politician[] = [
   c("de-la-ossa-beleno-jhonny", "Jhonny Eduardo de la Ossa Beleño", 'M', "Caribe", 'PL', 'S', [], '1990s-2000s'),
   c("de-los-rios-herrera-enrique", "Enrique Juvenal de los Ríos Herrera", 'M', "Sin dato", '', 'S', [], '1990s-2000s'),
   c("delgado-blandon-jorge", "Jorge Ubeimar Delgado Blandón", 'M', "Valle del Cauca", 'PC', 'SC', ["Valle del Cauca"], '1990s-2000s,2020s'),
-  c("gutierrez-trivino-jose", "José Gonzalo Gutiérrez Triviño", 'M', "Bogotá", 'U', 'C', ["Bogotá"], '2010s'),
+  c("gutierrez-trivino-jose", "José Gonzalo Gutiérrez Triviño", 'M', "Bogotá", 'U,CDE', 'SC', ["Bogotá"], '2000s-2010s'),
   c("diaz-jimeno-manuel", "Manuel Antonio Díaz Jimeno", 'M', "Sin dato", 'PL', 'S', [], '2000s'),
   c("diaz-mateus-ivan", "Iván Díaz Mateus", 'M', "Santanderes", 'PC', 'SC', ["Santander"], '1990s-2000s'),
   c("diaz-ramirez-alvaro", "Álvaro Díaz Ramírez", 'M', "Valle del Cauca", 'PL', 'C', ["Valle del Cauca"], '1990s-2000s'),
@@ -1315,7 +1314,6 @@ export const congresistas: Politician[] = [
   c("sanchez-montes-de-oca-astrid", "Astrid Sánchez Montes de Oca", 'F', "Pacífico/Chocó", 'U', 'C', ["Chocó"], '2010s-2020s'),
   c("guerrero-mendez-salomon", "Salomón Guerrero Méndez", 'M', "Boyacá/Cundinamarca", 'PC', 'C', ["Cundinamarca"], '1990s-2000s'),
   c("guerrero-salcedo-santiago", "Santiago Manuel Guerrero Salcedo", 'M', "Sin dato", 'PL', 'C', ["Bolívar"], '1990s-2000s'),
-  c("gutierrez-jose", "José Gonzalo Gutiérrez", 'M', "Boyacá/Cundinamarca", 'CDE', 'SC', ["Bogotá"], '2000s'),
   c("gutierrez-araujo-ligia", "Ligia Isabel Gutiérrez Araujo", 'F', "Caribe", 'PL', 'C', ["Cesar"], '1990s-2000s'),
   c("guerrero-montano-nicolas", "Nicolás Daniel Guerrero Montaño", 'M', "Caribe", 'U', 'C', ["Sucre"], '2010s'),
   c("moreno-rojas-nestor", "Néstor Iván Moreno Rojas", 'M', "Sin dato", 'PDA', 'S', [], '2000s-2010s'),
@@ -1544,7 +1542,6 @@ export const congresistas: Politician[] = [
   c("castilla-salazar-jesus", "Jesús Alberto Castilla Salazar", 'M', "Santanderes", 'PDA', 'S', [], '2010s-2020s'),
   c("paba-royero-raul", "Raúl Paba Royero", 'M', "Sin dato", 'PC', 'C', ["Cesar"], '1990s-2000s'),
   c("paz-ospina-marino", "Marino Paz Ospina", 'M', "Valle del Cauca", 'PC', 'C', ["Valle del Cauca"], '1990s-2000s'),
-  c("arrieta-buelvas-samuel", "Samuel Benjamín Arrieta Buelvas", 'M', "Caribe", 'OC', 'S', [], '2000s-2010s'),
   c("penaloza-londono-pedro", "Pedro Miguel Peñaloza Londoño", 'M', "Sin dato", 'PL', 'C', ["Magdalena"], '2000s'),
   c("penaloza-nunez-antonio", "Antonio Javier Peñaloza Núñez", 'M', "Sin dato", '', 'S', [], '2000s'),
   c("urrego-carvajal-luis", "Luis Fernando Urrego Carvajal", 'M', "Tolima/Huila", 'PC', 'C', ["Caquetá"], '2010s'),
@@ -1834,7 +1831,6 @@ interface Complemento {
 const COMPLEMENTOS: Record<string, Complemento> = {
   "zuluaga-oscar-ivan": {"senador":true}, // Óscar Iván Zuluaga
   "fernandez-quessep-jairo": {"deptos":["Sucre"]}, // Jairo Alfredo Fernandez Quessep
-  "pabon-pabon-rosemberg": {"partidos":"M19"}, // Rosemberg Pabón Pabón: constituyente de 1991 por la AD M-19 (Semana, 2011)
   "custodio-cabrera-angel": {"deptos":["Bogotá"],"partidos":"CR"}, // Ángel Custodio Cabrera
   "zuleta-bechara-erasmo": {"deptos":["Córdoba"],"partidos":"U"}, // Erasmo Elías Zuleta Bechara
   "ortiz-zorro-cesar": {"decadas":"2010s"}, // Cesar Augusto Ortiz Zorro
@@ -1870,6 +1866,7 @@ const COMPLEMENTOS: Record<string, Complemento> = {
   "acuna-cardales-yahir": {"camara":true,"deptos":["Sucre"],"decadas":"2010s","region":"Caribe"}, // Yahir Fernando Acuña Cardales
   "perdomo-montoya-santiago": {"senador":true,"partidos":"PL","region":"Antioquia"}, // Santiago Perdomo Montoya
   "obando-ordonez-pedro": {"camara":true,"deptos":["Nariño"],"partidos":"PDA","decadas":"2000s"}, // Pedro Vicente Obando Ordóñez
+  "acosta-medina-amylkar": {"decadas":"1990s-2000s"}, // Amylkar Acosta Medina
   "gonzalez-villa-carlos": {"deptos":["Huila"]}, // Carlos Julio González Villa
   "delgado-penon-luis": {"deptos":["Tolima"]}, // Luis Carlos Delgado Peñon
   "duran-jaime": {"deptos":["Santander"],"partidos":"OC"}, // Jaime Enrique Durán Barrera
@@ -1883,6 +1880,7 @@ const COMPLEMENTOS: Record<string, Complemento> = {
   "galan-pachon-carlos-fernando": {"senador":true,"partidos":"CR","decadas":"2000s"}, // Carlos Fernando Galán Pachón
   "arroyave-botero-fabio": {"camara":true,"deptos":["Valle del Cauca"],"decadas":"2010s","region":"Antioquia"}, // Fabio Alonso Arroyave Botero
   "gina-parody-gina": {"deptos":["Bogotá"],"partidos":"U"}, // Gina Parody
+  "arrieta-buelvas-samuel": {"partidos":"OC","decadas":"2000s"}, // Samuel Benjamín Arrieta Buelvas
   "salazar-pelaez-mauricio": {"deptos":["Risaralda"],"partidos":"PC","region":"Eje Cafetero"}, // Mauricio Salazar Peláez
   "pinilla-malo-carlos": {"senador":true,"decadas":"2000s","region":"Bogotá"}, // Carlos Hernando Pinilla Malo
   "rivera-florez-guillermo": {"partidos":"PL"}, // Guillermo Rivera Flórez

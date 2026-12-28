@@ -94,6 +94,9 @@ export const CORRECCIONES: Readonly<Record<string, Correccion>> = {
   'petro-urrego': { agregar: ['Progresistas'], fuente: 'Wikipedia (es): «Colombia Humana» (fundada en 2011 como «Movimiento Progresistas», con Petro como líder)' },
   'pizarro-maria-jose': { agregar: ['Progresistas'], fuente: 'Wikipedia (es): «Pacto Histórico (coalición política)», ficha (Progresistas) y tabla de senadores (MAIS–Progresistas)' },
 
+  // M-19: constituyente de 1991 por la AD M-19.
+  'pabon-pabon-rosemberg': { agregar: ['AD M-19'], hitos: ['Constituyente de 1991'], decadas: ['1990s'], fuente: 'Semana, «Los constituyentes de 1991» (2011)' },
+
   // UP: congresista que la base tenía sin partido.
   'sarmiento-bohorquez-octavio': { agregar: ['Unión Patriótica', 'Partido Liberal'], fuente: `${ficha('Octavio Sarmiento Bohórquez')}: liberal; «se unió a la Unión Patriótica, partido por el cual fue elegido congresista»` },
 

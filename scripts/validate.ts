@@ -14,6 +14,7 @@ import {
   type Difficulty,
 } from '../src/utils/gridGenerator.ts'
 import { findAssignment } from '../src/utils/matching.ts'
+import { normalize } from '../src/utils/text.ts'
 
 let failures = 0
 const fail = (msg: string) => {
@@ -25,6 +26,50 @@ const fail = (msg: string) => {
 const enBloque = POLITICIANS.length - POLITICOS_TABLERO.length
 console.log(`Políticos: ${POLITICIANS.length} (${POLITICOS_TABLERO.length} de tablero + ${enBloque} en bloque: regionales y congresistas) · Criterios con respuestas: ${CRITERIA.length}`)
 if (POLITICIANS.length < 100) fail('La base de datos debe tener al menos 100 políticos')
+
+// ── Personas repetidas ──
+// Dos fichas son sospechosas si todas las palabras de un nombre están en el otro (contando el apodo y perdonando una letra).
+// Si de verdad son personas distintas, el par va aquí con la razón; si no, se unen (en `congresistas.ts`, que es generado,
+// con MISMA_PERSONA en scripts/congreso-visible-generar.ts).
+const DISTINTAS = new Set([
+  'caicedo-carlos|enriquez-caicedo-carlos', // exgobernador del Magdalena / senador de Nariño
+  'gomez-gomez-alfonso|gomez-mendez-alfonso', // ministro de Betancur / exfiscal
+  'gomez-gomez-alfonso|gomez-roman-edgar',
+  'martinez-jaime|yepes-martinez-jaime',
+  'cano-martinez-jaime|martinez-jaime',
+  'nader-muskus-mario|nader-nader-salomon', // senadores al mismo tiempo, 1998–2002
+  'correa-gonzalez-luis|gonzalez-hernando',
+  'gonzalez-hernando|pareja-gonzalez-francisco',
+])
+{
+  const particulas = new Set(['de', 'del', 'la', 'las', 'los', 'y', 'el', 'e'])
+  const palabras = (s: string) => normalize(s).split(/[ -]/).filter((t) => t && !particulas.has(t))
+  /** Iguales, o con una sola letra distinta, de más o de menos (en palabras de 5 letras o más). */
+  const casi = (a: string, b: string): boolean => {
+    if (a === b) return true
+    if (Math.min(a.length, b.length) < 5 || Math.abs(a.length - b.length) > 1) return false
+    let i = 0
+    while (a[i] === b[i]) i++
+    return a.slice(i + 1) === b.slice(i + 1) || a.slice(i + 1) === b.slice(i) || a.slice(i) === b.slice(i + 1)
+  }
+  type Ficha = { id: string; nombre: string[]; todo: string[] }
+  /** Todas las palabras del nombre de `a` están en el nombre o el apodo de `b`. */
+  const cabe = (a: Ficha, b: Ficha): boolean => {
+    const clave = a.nombre.length >= 2 ? a.nombre : a.todo
+    return clave.length >= 2 && clave.every((x) => b.todo.some((y) => casi(x, y)))
+  }
+  const fichas: Ficha[] = POLITICIANS.map((p) => ({ id: p.id, nombre: palabras(p.nombre), todo: palabras(`${p.nombre} ${p.alias ?? ''}`) }))
+  const vistas = new Set<string>()
+  fichas.forEach((a, i) => {
+    for (const b of fichas.slice(i + 1)) {
+      if (!cabe(a, b) && !cabe(b, a)) continue
+      const par = [a.id, b.id].sort().join('|')
+      vistas.add(par)
+      if (!DISTINTAS.has(par)) fail(`¿misma persona? ${a.id} y ${b.id}`)
+    }
+  })
+  for (const par of DISTINTAS) if (!vistas.has(par)) fail(`DISTINTAS: el par ${par} ya no se parece; quítalo de la lista`)
+}
 
 // Ninguna imagen se publica sin autor y licencia (ver scripts/fetch-creditos.mjs).
 const conFoto = POLITICIANS.filter((p) => p.foto_url)

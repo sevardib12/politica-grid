@@ -671,7 +671,7 @@ export const regional: Politician[] = [
   build({ id: 'lopez-sierra-pedro', nombre: "Pedro Julián Lopéz Sierra", genero: 'Masculino', region: 'Sin dato', partidos: ['Cambio Radical'], territorial: { concejal: ['Bogotá'] }, decadas: ['2020s'], perfil_regional: true }),
   // concejal Bogotá 2020–2023 · nacimiento: San Juan Nepomuceno, Bolívar, Colombia
   // completado: Concejal de Bogotá (Wikipedia); Senador de la República de Colombia (Wikipedia)
-  build({ id: 'arrieta-vuelvas-samuel', nombre: "Samuel Benjamín Arrieta Vuelvas", genero: 'Masculino', region: 'Caribe', partidos: ['Cambio Radical', 'Partido Liberal'], congreso: { senador: true }, territorial: { concejal: ['Bogotá'] }, decadas: ['2010s', '2020s'] }),
+  build({ id: 'arrieta-buelvas-samuel', nombre: "Samuel Benjamín Arrieta Buelvas", genero: 'Masculino', region: 'Caribe', partidos: ['Cambio Radical', 'Partido Liberal'], congreso: { senador: true }, territorial: { concejal: ['Bogotá'] }, decadas: ['2010s', '2020s'] }),
   // concejal Bogotá 2020–2023
   build({ id: 'carrillo-arenas-carlos', nombre: "Carlos Alberto Carrillo Arenas", genero: 'Masculino', region: 'Sin dato', partidos: ['Polo Democrático'], territorial: { concejal: ['Bogotá'] }, decadas: ['2020s'], perfil_regional: true }),
   // concejal Bogotá 2020–2023

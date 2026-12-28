@@ -4,7 +4,7 @@ import { existsSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { POLITICIANS } from '../src/data/politicians.ts'
-import { buildPool, buscarEnPartido } from '../src/gabinete/pool.ts'
+import { buildPool, buscarEnPartido, buscarNombreExacto } from '../src/gabinete/pool.ts'
 import { secuenciaDiaria } from '../src/gabinete/daily.ts'
 import { iniciarGabinete, reducirGabinete, disponiblesDelPartido, MAX_ERRORES, MS_CONTRARRELOJ, SEGUNDOS_TURNO, type ConfigGabinete, type Contexto, type EstadoGabinete } from '../src/gabinete/engine.ts'
 import { SILLAS } from '../src/gabinete/posts.ts'
@@ -130,6 +130,8 @@ function jugarRobot(config: ConfigGabinete, seed: number): EstadoGabinete {
   comprobar('El buscador encuentra a un miembro del partido', sugerencias.some((p) => p.id === miembro.id) || sugerencias.length === 6)
   const sinUsados = buscarEnPartido(pool, inicio.partido!, consulta, new Set([miembro.id]), 6)
   comprobar('El buscador no sugiere a quien ya está en el gabinete', !sinUsados.some((p) => p.id === miembro.id))
+  const porApodo = buscarEnPartido(pool, 'Comunes', 'catatumbo', new Set(), 6)
+  comprobar('El buscador también encuentra por apodo', porApodo.length === 1 && porApodo[0].id === 'torres-pablo-catatumbo' && buscarNombreExacto(pool, 'Pablo Catatumbo')?.id === 'torres-pablo-catatumbo')
 }
 {
   const ctx = ctxCon(5)

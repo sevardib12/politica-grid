@@ -51,7 +51,10 @@ export function claveBusqueda(s: string): string {
     .trim()
 }
 
-/** Coincidencias del buscador: nombres que empiezan por lo escrito, o cuyas palabras empiezan por cada palabra escrita. */
+/**
+ * Coincidencias del buscador: nombres o apodos que empiezan por lo escrito, o cuyas palabras empiezan por cada palabra
+ * escrita («catatumbo» encuentra a Jorge Torres Victoria).
+ */
 export function buscarEnPartido(p: Pool, partido: Partido, texto: string, excluir: ReadonlySet<string>, limite = 6): Politician[] {
   const q = claveBusqueda(texto)
   if (q.length < 2) return []
@@ -62,16 +65,19 @@ export function buscarEnPartido(p: Pool, partido: Partido, texto: string, exclui
   for (const candidato of lista) {
     if (excluir.has(candidato.id)) continue
     const nombre = claveBusqueda(candidato.nombre)
-    if (nombre.startsWith(q)) inicio.push(candidato)
-    else if (palabras.every((w) => nombre.split(' ').some((t) => t.startsWith(w)))) resto.push(candidato)
+    const apodo = claveBusqueda(candidato.alias ?? '')
+    const partes = `${nombre} ${apodo}`.split(' ')
+    if (nombre.startsWith(q) || apodo.startsWith(q)) inicio.push(candidato)
+    else if (palabras.every((w) => partes.some((t) => t.startsWith(w)))) resto.push(candidato)
   }
   return [...inicio, ...resto].slice(0, limite)
 }
 
-/** Búsqueda exacta por nombre dentro del juego (cualquier partido). */
+/** Búsqueda exacta por nombre dentro del juego (cualquier partido) o, si nadie se llama así, por un apodo que sea de una sola persona. */
 export function buscarNombreExacto(p: Pool, texto: string): Politician | null {
   const q = claveBusqueda(texto)
   if (!q) return null
   for (const candidato of p.porId.values()) if (claveBusqueda(candidato.nombre) === q) return candidato
-  return null
+  const porApodo = [...p.porId.values()].filter((candidato) => candidato.alias && claveBusqueda(candidato.alias) === q)
+  return porApodo.length === 1 ? porApodo[0] : null
 }

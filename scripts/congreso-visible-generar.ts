@@ -16,10 +16,32 @@ import { gabinete } from '../src/data/records/gabinete.ts'
 import { ministros } from '../src/data/records/ministros.ts'
 import { administrativos } from '../src/data/records/administrativos.ts'
 import { regional } from '../src/data/records/regional.ts'
+import { m19 } from '../src/data/records/m19.ts'
+import { up } from '../src/data/records/up.ts'
+import { ministrosTablas } from '../src/data/records/ministros-tablas.ts'
 import { CIUDADES, DEPARTAMENTOS, MINISTERIOS, DECADAS } from '../src/data/types.ts'
 import { normalize } from '../src/utils/text.ts'
 
-const POLITICIANS = [...presidencia, ...congreso, ...mesas, ...territorial, ...gabinete, ...ministros, ...administrativos, ...regional]
+const POLITICIANS = [...presidencia, ...congreso, ...mesas, ...territorial, ...gabinete, ...ministros, ...administrativos, ...regional, ...m19, ...up, ...ministrosTablas]
+
+/**
+ * Perfiles de Congreso Visible cuyo nombre no coincide con el de una ficha hecha a mano, pero que son la misma persona
+ * (mismo lugar de nacimiento y mismos cargos). Completan esa ficha en vez de crear otra. Id de CV → id de la base.
+ */
+const MISMA_PERSONA: Record<string, string> = {
+  '8': 'arrieta-buelvas-samuel', // San Juan Nepomuceno (Bolívar); la tabla de concejales escribe «Vuelvas»
+  '304': 'acosta-medina-amylkar', // «Amilkar David Acosta Medina» es su nombre completo en Wikipedia
+  '1234': 'ramirez-marta-lucia', // «Martha Lucía Ramírez de Rincón», senadora por la U en 2006–2010
+  '13417': 'torres-pablo-catatumbo', // «Pablo Catatumbo Torres Victoria»: su apodo como nombre de pila
+}
+
+/**
+ * Dos perfiles de CV para la misma persona. José Gonzalo Gutiérrez Triviño llegó al Senado en 2007 por Colombia Democrática
+ * y a la Cámara después de 2010 por la U (La Silla Vacía, «El tarjetón a la Cámara por Bogotá», 12-02-2014); CV puso lo
+ * primero en otro perfil, «José Gonzalo Gutiérrez». Su padre se llama igual, y no consta cuál de los dos fue representante
+ * en 2002–2006: ese periodo se omite.
+ */
+const UNIR_PERFILES: { de: string; en: string; desde: number }[] = [{ de: '608', en: '4966', desde: 2006 }]
 const DIR = fileURLToPath(new URL('./.cache/cv/', import.meta.url))
 const SALIDA = fileURLToPath(new URL('../src/data/records/congresistas.ts', import.meta.url))
 const n = (s: string) => normalize(s)
@@ -109,6 +131,14 @@ const titulo = (s: string) => s.trim().replace(/\s+/g, ' ').split(' ').map((w, i
 const slug = (s: string) => n(s).replace(/[^a-z0-9 ]/g, '').trim().replace(/\s+/g, '-')
 
 const perfiles: Perfil[] = readdirSync(`${DIR}perfiles`).filter((f) => f.endsWith('.json')).map((f) => JSON.parse(readFileSync(`${DIR}perfiles/${f}`, 'utf8')))
+for (const { de, en, desde } of UNIR_PERFILES) {
+  const otro = perfiles.findIndex((p) => p.id === de)
+  const principal = perfiles.find((p) => p.id === en)
+  if (otro < 0 || !principal) throw new Error(`UNIR_PERFILES: falta el perfil ${de} o el ${en}`)
+  principal.periodos.push(...perfiles[otro].periodos.filter((p) => (p.ini ?? 0) >= desde))
+  principal.trayectoria.push(...perfiles[otro].trayectoria.filter((t) => Number(t.fecha?.slice(0, 4) ?? 0) >= desde))
+  perfiles.splice(otro, 1)
+}
 const dbToks = POLITICIANS.map((p) => ({ p, t: toks(p.nombre) }))
 const match = (a: string[], b: string[]) => { const sh = a.filter((t) => b.includes(t)).length; return sh >= 2 && (sh === a.length || sh === b.length) }
 
@@ -183,7 +213,9 @@ const usados = new Set(POLITICIANS.map((p) => p.id))
 for (const pf of perfiles) {
   const nombre = titulo(`${pf.nombres} ${pf.apellidos}`)
   const t = toks(nombre)
-  const hits = dbToks.filter((d) => match(t, d.t))
+  const misma = MISMA_PERSONA[pf.id]
+  const hits = dbToks.filter((d) => (misma ? d.p.id === misma : match(t, d.t)))
+  if (misma && hits.length !== 1) throw new Error(`MISMA_PERSONA: no existe la ficha ${misma}`)
   const r = resumen(pf)
   for (const pe of pf.periodos) if (pe.partido && !partyOf(pe.partido)) informe.noMapeados[pe.partido] = (informe.noMapeados[pe.partido] ?? 0) + 1
   if (hits.length > 1) { informe.ambiguos.push(`${nombre} → ${hits.map((h) => h.p.nombre).join(' | ')}`); informe.yaEnBase++; continue }
