@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react'
+import { ahoraMs } from '../utils/reloj.ts'
 import { initGame, reducer, type GameConfig, type GameState } from './engine.ts'
 
 const FEEDBACK_MS = 2600
@@ -14,8 +15,8 @@ export interface UseGame {
 }
 
 export function useGame(config: GameConfig, onFinish?: (state: GameState) => void): UseGame {
-  const [state, dispatch] = useReducer(reducer, config, (c) => initGame(c, Date.now()))
-  const [now, setNow] = useState(() => Date.now())
+  const [state, dispatch] = useReducer(reducer, config, (c) => initGame(c, ahoraMs()))
+  const [now, setNow] = useState(ahoraMs)
   const finishedRef = useRef(false)
   const onFinishRef = useRef(onFinish)
   useEffect(() => {
@@ -28,7 +29,7 @@ export function useGame(config: GameConfig, onFinish?: (state: GameState) => voi
   // Reloj: solo corre mientras hay una partida en curso.
   useEffect(() => {
     if (!playing) return
-    const id = window.setInterval(() => setNow(Date.now()), 250)
+    const id = window.setInterval(() => setNow(ahoraMs()), 250)
     return () => window.clearInterval(id)
   }, [playing])
 
@@ -38,7 +39,7 @@ export function useGame(config: GameConfig, onFinish?: (state: GameState) => voi
   }, [timed, now, state.config.timer, state.turnStartedAt])
 
   useEffect(() => {
-    if (timed && timeLeft !== null && timeLeft <= 0) dispatch({ type: 'TIMEOUT', now: Date.now() })
+    if (timed && timeLeft !== null && timeLeft <= 0) dispatch({ type: 'TIMEOUT', now: ahoraMs() })
   }, [timed, timeLeft])
 
   // Los mensajes se desvanecen solos.
@@ -57,11 +58,11 @@ export function useGame(config: GameConfig, onFinish?: (state: GameState) => voi
   }, [state])
 
   const selectCell = useCallback(
-    (cell: number | null) => dispatch({ type: 'SELECT_CELL', cell, now: Date.now() }),
+    (cell: number | null) => dispatch({ type: 'SELECT_CELL', cell, now: ahoraMs() }),
     [],
   )
   const guess = useCallback(
-    (politicianId: string) => dispatch({ type: 'GUESS', politicianId, now: Date.now() }),
+    (politicianId: string) => dispatch({ type: 'GUESS', politicianId, now: ahoraMs() }),
     [],
   )
 

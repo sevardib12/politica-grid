@@ -92,6 +92,7 @@ src/
   game/
     engine.ts           reducer puro de Búsqueda libre
     useGame.ts          hook (temporizador, ubicación automática, avisos)
+    reloj.ts            reloj de las partidas: no depende de la hora del equipo
     stats.ts, share.ts  estadísticas, racha diaria, texto compartible
   routing/
     route.ts            ruta en el hash: parseHash, routeHash, navigate y useRoute
@@ -106,6 +107,7 @@ scripts/
   fetch-party-logos.mjs       descarga logos a public/parties/ (npm run logos)
 public/
   politicians/          retratos locales ({id}.jpg|png)
+  validate-reloj.ts     comprueba los relojes de los tres juegos
   parties/              logos locales ({id}.png)
 ```
 
@@ -308,6 +310,8 @@ Tercer juego de Urna (ruta `#/gabinete`). Hay que llenar las 24 sillas del gobie
 **Candidatos.** Juega toda la base de datos, con o sin foto: cada político sale en el sorteo de cada uno de sus partidos (`partidos`). Quien no tiene partido registrado no sale en la ruleta, pero se puede escribir su nombre y sería un error. Sin foto (o si falla al cargar), la silla muestra las iniciales.
 
 **Código.** `src/gabinete/` (motor puro en `engine.ts`, reto diario en `daily.ts`, estadísticas en `stats.ts`, reloj en `useGabinete.ts`), `src/components/Gabinete*.tsx` y `Ruleta.tsx`. Pruebas: `npm run validate:gabinete` (las 24 sillas, sorteo, reto diario, reglas, temporizadores, un robot que juega 200 partidas y que toda foto registrada exista).
+**Reloj.** El tiempo corre solo cuando se puede jugar: los 2 s que gira la ruleta no cuentan en el turno, en el contrarreloj ni en el récord. El motor revisa el tiempo antes de cada jugada, así que una respuesta tardía no entra; si la página estuvo congelada (un celular que suspende la pestaña), al volver cobra todos los turnos vencidos. Los tres juegos miden con `src/utils/reloj.ts`, que no se altera al cambiar la hora del equipo y sí cuenta el tiempo que estuvo dormido. Grid y Top 10 siguen la misma regla de las respuestas tardías.
+
 
 ## Logos de partidos
 

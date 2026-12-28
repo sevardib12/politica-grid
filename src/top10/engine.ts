@@ -170,12 +170,15 @@ export function reducer(state: Top10State, action: Top10Action): Top10State {
   if (action.type === 'CLEAR_FEEDBACK') return state.feedback ? { ...state, feedback: null } : state
   if (state.status !== 'playing') return state
 
+  // Lo primero es el reloj: una respuesta que llega con el tiempo vencido no cuenta.
+  const deadline = state.config.mode === 'contrarreloj' ? state.startedAt + TIMED_SECONDS * 1000 : null
+  if (action.type === 'TIMEOUT' || (deadline !== null && action.now >= deadline)) {
+    return { ...state, status: 'timeout', endedAt: deadline ?? action.now, feedback: null }
+  }
+
   switch (action.type) {
     case 'GIVE_UP':
       return { ...state, status: 'gaveup', endedAt: action.now, feedback: null }
-
-    case 'TIMEOUT':
-      return { ...state, status: 'timeout', endedAt: action.now, feedback: null }
 
     case 'GUESS': {
       const text = action.text.trim()

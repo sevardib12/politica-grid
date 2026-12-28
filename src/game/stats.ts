@@ -138,7 +138,7 @@ export function recordGame(stats: Stats, state: GameState): Stats {
   const { config } = state
   const won = state.status === 'won'
   const filled = state.cells.filter((c) => c !== null).length
-  const ms = (state.endedAt ?? Date.now()) - state.startedAt
+  const ms = (state.endedAt ?? state.startedAt) - state.startedAt
 
   const next: Stats = {
     ...stats,

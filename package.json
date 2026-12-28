@@ -15,6 +15,7 @@
     "validate:top10": "node scripts/validate-top10.ts",
     "validate:gabinete": "node scripts/validate-gabinete.ts",
     "congreso": "node scripts/congreso-visible.mjs",
+    "validate:reloj": "node scripts/validate-reloj.ts",
     "congreso:generar": "node scripts/congreso-visible-generar.ts"
   },
   "dependencies": {

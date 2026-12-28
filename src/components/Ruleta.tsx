@@ -1,7 +1,7 @@
 import { useMemo, type CSSProperties } from 'react'
 import { PARTIDOS, type Partido } from '../data/types.ts'
 import { mulberry32 } from '../utils/cabinetRandomizer.ts'
-import { DURACION_GIRO_MS } from './giro.ts'
+import { DURACION_GIRO_MS } from '../gabinete/engine.ts'
 import { PartyLogo } from './PartyLogo.tsx'
 
 const ALTO = 56

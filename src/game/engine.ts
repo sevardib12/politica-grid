@@ -95,9 +95,17 @@ function place(state: GameState, cell: number, id: string, now: number): GameSta
   return next
 }
 
+/** Instante en que vence el turno, o null si se juega sin tiempo. */
+const turnDeadline = (state: GameState): number | null =>
+  state.config.timer > 0 ? state.turnStartedAt + state.config.timer * 1000 : null
+
 export function reducer(state: GameState, action: Action): GameState {
   if (action.type === 'CLEAR_FEEDBACK') return state.feedback ? { ...state, feedback: null } : state
   if (state.status !== 'playing') return state
+
+  // Lo primero es el reloj: una respuesta que llega con el turno vencido no cuenta, y la partida termina a la hora límite.
+  const deadline = turnDeadline(state)
+  if (action.type !== 'TIMEOUT' && deadline !== null && action.now >= deadline) return reducer(state, { type: 'TIMEOUT', now: action.now })
 
   switch (action.type) {
     case 'TIMEOUT':
@@ -105,7 +113,7 @@ export function reducer(state: GameState, action: Action): GameState {
         { ...state, feedback: { kind: 'info', text: '¡Se acabó el tiempo!' } },
         'lost',
         'tiempo',
-        action.now,
+        turnDeadline(state) ?? action.now,
       )
 
     case 'SELECT_CELL': {

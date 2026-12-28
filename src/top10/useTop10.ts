@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react'
+import { ahoraMs } from '../utils/reloj.ts'
 import { initTop10, reducer, TIMED_SECONDS, type Top10Config, type Top10State } from './engine.ts'
 
 const FEEDBACK_MS = 2800
@@ -14,8 +15,8 @@ export interface UseTop10 {
 }
 
 export function useTop10(config: Top10Config, onFinish?: (state: Top10State) => void): UseTop10 {
-  const [state, dispatch] = useReducer(reducer, config, (c) => initTop10(c, Date.now()))
-  const [now, setNow] = useState(() => Date.now())
+  const [state, dispatch] = useReducer(reducer, config, (c) => initTop10(c, ahoraMs()))
+  const [now, setNow] = useState(ahoraMs)
   const finishedRef = useRef(false)
   const onFinishRef = useRef(onFinish)
   useEffect(() => {
@@ -28,7 +29,7 @@ export function useTop10(config: Top10Config, onFinish?: (state: Top10State) => 
   // Reloj: solo corre mientras hay una partida en curso.
   useEffect(() => {
     if (!playing) return
-    const id = window.setInterval(() => setNow(Date.now()), 250)
+    const id = window.setInterval(() => setNow(ahoraMs()), 250)
     return () => window.clearInterval(id)
   }, [playing])
 
@@ -38,7 +39,7 @@ export function useTop10(config: Top10Config, onFinish?: (state: Top10State) => 
   )
 
   useEffect(() => {
-    if (playing && timed && timeLeft !== null && timeLeft <= 0) dispatch({ type: 'TIMEOUT', now: Date.now() })
+    if (playing && timed && timeLeft !== null && timeLeft <= 0) dispatch({ type: 'TIMEOUT', now: ahoraMs() })
   }, [playing, timed, timeLeft])
 
   // Los mensajes se desvanecen solos.
@@ -56,8 +57,8 @@ export function useTop10(config: Top10Config, onFinish?: (state: Top10State) => 
     }
   }, [state])
 
-  const guess = useCallback((text: string) => dispatch({ type: 'GUESS', text, now: Date.now() }), [])
-  const giveUp = useCallback(() => dispatch({ type: 'GIVE_UP', now: Date.now() }), [])
+  const guess = useCallback((text: string) => dispatch({ type: 'GUESS', text, now: ahoraMs() }), [])
+  const giveUp = useCallback(() => dispatch({ type: 'GIVE_UP', now: ahoraMs() }), [])
 
   return { state, timeLeft, elapsedMs: (state.endedAt ?? now) - state.startedAt, guess, giveUp }
 }

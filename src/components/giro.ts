@@ -1,12 +1,15 @@
 import { useEffect, useState } from 'react'
 import type { Partido } from '../data/types.ts'
+import { DURACION_GIRO_MS } from '../gabinete/engine.ts'
 
-/** Lo que dura cada giro de la ruleta, en milisegundos. Mientras gira, el partido que sale no se muestra. */
-export const DURACION_GIRO_MS = 2000
+/** Lo que tarda la ruleta en este equipo: nada con «reducir movimiento», porque para sin animar. */
+export function duracionGiro(): number {
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : DURACION_GIRO_MS
+}
 
 /**
  * Cuándo se revela el partido. Cada vez que cambia `giro` (sale un partido nuevo, o se vuelve a sortear) la
- * ruleta gira y `girando` queda en true durante DURACION_GIRO_MS; el partido no se muestra hasta que para.
+ * ruleta gira y `girando` queda en true durante `duracionGiro()`; el partido no se muestra hasta que para.
  */
 export function useGiro(partido: Partido | null, giro: number): { girando: boolean; mostrado: Partido | null } {
   const [visto, setVisto] = useState<{ giro: number; girando: boolean; mostrado: Partido | null }>({
@@ -24,8 +27,7 @@ export function useGiro(partido: Partido | null, giro: number): { girando: boole
 
   useEffect(() => {
     if (!girando) return
-    const reducir = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const id = window.setTimeout(() => setVisto({ giro, girando: false, mostrado: partido }), reducir ? 0 : DURACION_GIRO_MS)
+    const id = window.setTimeout(() => setVisto({ giro, girando: false, mostrado: partido }), duracionGiro())
     return () => window.clearTimeout(id)
   }, [giro, partido, girando])
 

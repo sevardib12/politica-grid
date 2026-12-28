@@ -9,6 +9,11 @@ import { secuenciaDiaria } from './daily.ts'
 
 /** Segundos por turno en el modo «15 s por turno». */
 export const SEGUNDOS_TURNO = 15
+/**
+ * Lo que dura cada giro de la ruleta, en milisegundos. Mientras gira no se puede jugar, así que ese tiempo no
+ * cuenta: ni en el turno, ni en el contrarreloj, ni en el tiempo final.
+ */
+export const DURACION_GIRO_MS = 2000
 /** Duración del modo «Contrarreloj», en milisegundos: unos 12 s por silla, como los 2 min que había con 11 sillas. */
 export const MS_CONTRARRELOJ = 300_000
 /** Comodines de «Re-sortear partido» por partida. */
@@ -63,7 +68,9 @@ export interface EstadoGabinete {
   /** Reto diario: secuencia de partidos del día y cuántas entradas se han usado. */
   secuencia: Partido[] | null
   indiceSecuencia: number
+  /** Inicio de la partida, corrido por lo que ha girado la ruleta: `ahora - inicio` es el tiempo jugado. */
   inicio: number
+  /** Cuándo empieza a contar el turno: al parar la ruleta. Mientras gira, queda en el futuro. */
   turnoInicio: number
   fin: number | null
   estado: Estado
@@ -75,6 +82,8 @@ export interface EstadoGabinete {
 export interface Contexto {
   pool: Pool
   rng: Rng
+  /** Lo que tarda la ruleta en mostrar el partido (0 si no hay animación). */
+  giroMs?: number
 }
 
 export type AccionGabinete =
@@ -138,8 +147,8 @@ export function iniciarGabinete(config: ConfigGabinete, ctx: Contexto, now: numb
     registroErrores: [],
     secuencia,
     indiceSecuencia: 0,
-    inicio: now,
-    turnoInicio: now,
+    inicio: now + (ctx.giroMs ?? 0),
+    turnoInicio: now + (ctx.giroMs ?? 0),
     fin: null,
     estado: 'jugando',
     motivo: null,
@@ -149,6 +158,60 @@ export function iniciarGabinete(config: ConfigGabinete, ctx: Contexto, now: numb
   const primero = sortear(base, ctx)
   if (!primero) throw new Error('No hay políticos disponibles para jugar Arma el Gabinete')
   return { ...base, partido: primero.partido, indiceSecuencia: primero.indice }
+}
+
+/** Milisegundos jugados hasta `now`, sin contar los giros de la ruleta. */
+export function tiempoJugado(estado: Pick<EstadoGabinete, 'inicio' | 'turnoInicio' | 'fin'>, now: number): number {
+  return Math.max(0, estado.fin ?? Math.max(now, estado.turnoInicio)) - estado.inicio
+}
+
+/** Milisegundos que quedan del turno; mientras gira la ruleta, el turno completo. */
+export function restanteTurno(estado: Pick<EstadoGabinete, 'turnoInicio' | 'fin'>, now: number): number {
+  return Math.max(0, SEGUNDOS_TURNO * 1000 - Math.max(0, (estado.fin ?? now) - estado.turnoInicio))
+}
+
+/** Pasa al partido recién sorteado: el reloj se detiene lo que dure la ruleta y el turno empieza cuando para. */
+function nuevoTurno(estado: EstadoGabinete, siguiente: { partido: Partido; indice: number }, now: number, ctx: Contexto): EstadoGabinete {
+  const turnoInicio = now + (ctx.giroMs ?? 0)
+  return {
+    ...estado,
+    partido: siguiente.partido,
+    indiceSecuencia: siguiente.indice,
+    inicio: estado.inicio + turnoInicio - Math.max(now, estado.turnoInicio),
+    turnoInicio,
+  }
+}
+
+/**
+ * Cobra el tiempo vencido hasta `now`. Se llama antes de cualquier jugada, así que una respuesta tardía no entra
+ * aunque el aviso periódico todavía no haya llegado. Si la página estuvo congelada (un celular que suspende la
+ * pestaña), cobra todos los turnos que se vencieron mientras tanto, cada uno en su momento.
+ */
+function vencer(estado: EstadoGabinete, now: number, ctx: Contexto): EstadoGabinete {
+  if (estado.config.temporizador === 'contrarreloj') {
+    if (tiempoJugado(estado, now) < MS_CONTRARRELOJ) return estado
+    return {
+      ...estado,
+      estado: 'perdida',
+      fin: estado.inicio + MS_CONTRARRELOJ,
+      motivo: { kind: 'tiempo', detalle: `Se acabaron los ${MS_CONTRARRELOJ / 60_000} minutos antes de llenar el gabinete.` },
+      retro: null,
+    }
+  }
+  let actual = estado
+  while (actual.config.temporizador === 'turno' && actual.estado === 'jugando' && restanteTurno(actual, now) === 0) {
+    const limite = actual.turnoInicio + SEGUNDOS_TURNO * 1000
+    const partido = actual.partido ?? 'el partido sorteado'
+    const tras = errar({ ...actual, candidato: null }, 'tiempo', `Se acabó el turno con ${partido}.`, limite, {
+      kind: 'tiempo',
+      detalle: `Se acabó el tiempo del turno. Último partido: ${partido}.`,
+    })
+    if (tras.estado !== 'jugando') return tras
+    const siguiente = sortear(tras, ctx)
+    if (!siguiente) return { ...tras, estado: 'perdida', fin: limite, motivo: { kind: 'sin_opciones', detalle: 'No quedan políticos disponibles.' } }
+    actual = nuevoTurno(tras, siguiente, limite, ctx)
+  }
+  return actual
 }
 
 function retro(estado: EstadoGabinete, tipo: Retroalimentacion['tipo'], texto: string): Retroalimentacion {
@@ -174,6 +237,10 @@ function errar(estado: EstadoGabinete, tipo: TipoError, texto: string, now: numb
 export function reducirGabinete(estado: EstadoGabinete, accion: AccionGabinete, ctx: Contexto): EstadoGabinete {
   if (accion.type === 'LIMPIAR_RETRO') return estado.retro ? { ...estado, retro: null } : estado
   if (estado.estado !== 'jugando') return estado
+
+  // Lo primero es el reloj: si algo venció, la jugada llegó tarde y no cuenta.
+  const alDia = vencer(estado, accion.now, ctx)
+  if (alDia !== estado) return alDia
 
   switch (accion.type) {
     case 'SELECCIONAR': {
@@ -220,7 +287,7 @@ export function reducirGabinete(estado: EstadoGabinete, accion: AccionGabinete, 
       if (!siguiente) {
         return { ...base, estado: 'perdida', fin: accion.now, motivo: { kind: 'sin_opciones', detalle: 'No quedan políticos disponibles para ningún partido.' } }
       }
-      return { ...base, partido: siguiente.partido, indiceSecuencia: siguiente.indice, turnoInicio: accion.now }
+      return nuevoTurno(base, siguiente, accion.now, ctx)
     }
 
     case 'RESORTEAR': {
@@ -232,45 +299,20 @@ export function reducirGabinete(estado: EstadoGabinete, accion: AccionGabinete, 
         return { ...estado, retro: retro(estado, 'info', 'No hay otro partido disponible.'), seq: estado.seq + 1 }
       }
       return {
-        ...estado,
+        ...nuevoTurno(estado, siguiente, accion.now, ctx),
         resorteos: estado.resorteos - 1,
-        partido: siguiente.partido,
-        indiceSecuencia: siguiente.indice,
         candidato: null,
-        turnoInicio: accion.now,
         retro: retro(estado, 'info', `Nuevo partido: ${siguiente.partido}.`),
         seq: estado.seq + 1,
       }
     }
 
     case 'RENDIRSE':
-      return { ...estado, estado: 'perdida', fin: accion.now, motivo: { kind: 'rendido', detalle: 'Te rendiste.' }, retro: null }
+      return { ...estado, estado: 'perdida', fin: Math.max(accion.now, estado.turnoInicio), motivo: { kind: 'rendido', detalle: 'Te rendiste.' }, retro: null }
 
-    case 'TICK': {
-      if (estado.config.temporizador === 'contrarreloj' && accion.now - estado.inicio >= MS_CONTRARRELOJ) {
-        return {
-          ...estado,
-          estado: 'perdida',
-          fin: accion.now,
-          motivo: { kind: 'tiempo', detalle: `Se acabaron los ${MS_CONTRARRELOJ / 60_000} minutos antes de llenar el gabinete.` },
-          retro: null,
-        }
-      }
-      if (estado.config.temporizador === 'turno' && accion.now - estado.turnoInicio >= SEGUNDOS_TURNO * 1000) {
-        const partido = estado.partido ?? 'el partido sorteado'
-        const texto = `Se acabó el turno con ${partido}.`
-        const perdida = estado.errores + 1 >= MAX_ERRORES
-        const tras = errar({ ...estado, candidato: null }, 'tiempo', texto, accion.now, {
-          kind: 'tiempo',
-          detalle: `Se acabó el tiempo del turno. Último partido: ${partido}.`,
-        })
-        if (perdida) return tras
-        const siguiente = sortear({ ...tras, candidato: null }, ctx)
-        if (!siguiente) return { ...tras, estado: 'perdida', fin: accion.now, motivo: { kind: 'sin_opciones', detalle: 'No quedan políticos disponibles.' } }
-        return { ...tras, partido: siguiente.partido, indiceSecuencia: siguiente.indice, turnoInicio: accion.now }
-      }
+    // El vencimiento ya se revisó arriba: si nada venció, el aviso periódico no cambia nada.
+    case 'TICK':
       return estado
-    }
   }
 }
 
