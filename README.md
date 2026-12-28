@@ -20,8 +20,10 @@ npm run validate   # valida la base de datos y el generador de tableros (Grid)
 npm run simulate   # simula partidas contra el motor del juego (Grid)
 npm run validate:top10  # valida las 59 listas de Top 10 y prueba la coincidencia de nombres
 npm run validate:gabinete  # prueba Arma el Gabinete: sorteo, reto diario, reglas y fotos del juego
-npm run fotos      # descarga retratos de los políticos a public/politicians/
+npm run validate:reloj  # prueba los relojes de los tres juegos: turnos, jugadas tardías y página congelada
+npm run fotos      # descarga de Wikimedia Commons retratos de los políticos a public/politicians/
 npm run logos      # descarga logos de partidos a public/parties/
+npm run creditos   # busca autor y licencia de cada foto y logo (después de fotos o logos)
 npm run congreso   # baja de Congreso Visible los listados y perfiles de congresistas (scripts/.cache/cv/)
 npm run congreso:generar  # cruza esos perfiles con la base y reescribe records/congresistas.ts
 ```
@@ -43,6 +45,7 @@ La ruta vive en el hash, sin servidor ni router (`src/routing/route.ts`). El men
 | Ruta | Parámetros (todos opcionales) |
 | --- | --- |
 | `#/` | Menú principal. Cualquier ruta desconocida también lleva aquí. |
+| `#/creditos` | Fuentes, créditos, aviso no oficial y privacidad (`CreditosScreen.tsx`). El pie de todas las pantallas enlaza aquí. |
 | `#/grid` | `reto=diario` · `tiempo=0\|90\|60\|40` (segundos por turno) · `dificultad=easy\|normal\|hard\|legend` (sin efecto en el reto diario, que fija la suya cada día) |
 | `#/top10` | `reto=diario` · `categoria=aleatoria\|cargos\|congreso\|alcaldias\|presidenciales` · `modo=normal\|contrarreloj` · `jugadores=1\|2` |
 | `#/gabinete` | `reto=diario` · `temporizador=cronometro\|turno\|contrarreloj` · `dificultad=normal\|dificil` |
@@ -80,6 +83,7 @@ src/
     partyLogos.ts       GENERADO por `npm run logos` (no editar a mano)
     partyColors.ts      color del partido principal para los bordes de los avatares
     photos.ts           GENERADO por `npm run fotos` (no editar a mano)
+    creditos.ts         GENERADO por `npm run creditos`: autor y licencia de cada foto y logo
     top10Types.ts       Top10Challenge / Top10Item
     top10Lists.ts       TOP10_LISTS: reúne las listas de top10/
     top10/*.ts          las listas por grupo (cargos-*, votos, presidenciales)
@@ -88,11 +92,11 @@ src/
     criteria.ts         catálogo de criterios (fila/columna) y redundancias
     gridGenerator.ts    generador de tableros + validación de solución
     matching.ts         emparejamiento bipartito (algoritmo de Kuhn)
+    reloj.ts            reloj de las partidas: no depende de la hora del equipo
     rng.ts, text.ts, search.ts, color.ts
   game/
     engine.ts           reducer puro de Búsqueda libre
     useGame.ts          hook (temporizador, ubicación automática, avisos)
-    reloj.ts            reloj de las partidas: no depende de la hora del equipo
     stats.ts, share.ts  estadísticas, racha diaria, texto compartible
   routing/
     route.ts            ruta en el hash: parseHash, routeHash, navigate y useRoute
@@ -103,11 +107,12 @@ scripts/
   validate.ts           comprueba la base de datos y 300 tableros por dificultad
   simulate.ts           simula partidas completas contra el motor
   validate-top10.ts     comprueba las listas de Top 10 (estructura, orden, aliases) y el motor de nombres
+  validate-reloj.ts     comprueba los relojes de los tres juegos
   fetch-official-photos.mjs   descarga retratos a public/politicians/ (npm run fotos)
+  fetch-creditos.mjs          autor y licencia de fotos y logos (npm run creditos)
   fetch-party-logos.mjs       descarga logos a public/parties/ (npm run logos)
 public/
   politicians/          retratos locales ({id}.jpg|png)
-  validate-reloj.ts     comprueba los relojes de los tres juegos
   parties/              logos locales ({id}.png)
 ```
 
@@ -305,24 +310,26 @@ Tercer juego de Urna (ruta `#/gabinete`). Hay que llenar las 24 sillas del gobie
 | **Comodines** | Dos «Re-sortear partido», que cambian el partido sin costar error. |
 | **Errores** | Nombrar a alguien que no militó en el partido sorteado, repetir a alguien ya nombrado y que se acabe el turno. Con 3 errores pierdes. |
 
+**Reloj.** El tiempo corre solo cuando se puede jugar: los 2 s que gira la ruleta no cuentan en el turno, en el contrarreloj ni en el récord. El motor revisa el tiempo antes de cada jugada, así que una respuesta tardía no entra; si la página estuvo congelada (un celular que suspende la pestaña), al volver cobra todos los turnos vencidos. Los tres juegos miden con `src/utils/reloj.ts`, que no se altera al cambiar la hora del equipo y sí cuenta el tiempo que estuvo dormido. Grid y Top 10 siguen la misma regla de las respuestas tardías.
+
 **Sorteo.** Cada giro elige un partido con la misma probabilidad que los demás, entre los que todavía tienen al menos un político sin usar (`elegirUniforme` en `src/utils/cabinetRandomizer.ts`). El número de políticos de cada partido no pesa: un partido chico sale tanto como el Liberal. La partida libre usa `crypto.getRandomValues`; el reto diario, Mulberry32 con la fecha. La secuencia del día sigue la misma regla y consume un político por giro (`src/gabinete/daily.ts`), así no depende de lo que haga cada jugador.
 
 **Candidatos.** Juega toda la base de datos, con o sin foto: cada político sale en el sorteo de cada uno de sus partidos (`partidos`). Quien no tiene partido registrado no sale en la ruleta, pero se puede escribir su nombre y sería un error. Sin foto (o si falla al cargar), la silla muestra las iniciales.
 
 **Código.** `src/gabinete/` (motor puro en `engine.ts`, reto diario en `daily.ts`, estadísticas en `stats.ts`, reloj en `useGabinete.ts`), `src/components/Gabinete*.tsx` y `Ruleta.tsx`. Pruebas: `npm run validate:gabinete` (las 24 sillas, sorteo, reto diario, reglas, temporizadores, un robot que juega 200 partidas y que toda foto registrada exista).
-**Reloj.** El tiempo corre solo cuando se puede jugar: los 2 s que gira la ruleta no cuentan en el turno, en el contrarreloj ni en el récord. El motor revisa el tiempo antes de cada jugada, así que una respuesta tardía no entra; si la página estuvo congelada (un celular que suspende la pestaña), al volver cobra todos los turnos vencidos. Los tres juegos miden con `src/utils/reloj.ts`, que no se altera al cambiar la hora del equipo y sí cuenta el tiempo que estuvo dormido. Grid y Top 10 siguen la misma regla de las respuestas tardías.
-
 
 ## Logos de partidos
 
-`src/data/parties.ts` es el catálogo de los 31 partidos del vocabulario: `id` (slug), nombre oficial, `sigla`, `color_primario` y `color_secundario` (tomados mirando cada logo; no hay manuales de marca oficiales) y `logo_url`. `npm run logos` (`scripts/fetch-party-logos.mjs`) busca la página del partido en Wikipedia, lee el parámetro `logo` de su ficha, baja la miniatura de 250 px desde Wikimedia (los SVG llegan como PNG) y comprueba que sea una imagen real de más de 1 KB. Guarda autor y licencia (`logo_licencia`) y rechaza un mismo archivo para dos partidos.
+`src/data/parties.ts` es el catálogo de los 33 partidos del vocabulario: `id` (slug), nombre oficial, `sigla`, `color_primario` y `color_secundario` (tomados mirando cada logo; no hay manuales de marca oficiales) y `logo_url`. `npm run logos` (`scripts/fetch-party-logos.mjs`) busca la página del partido en Wikipedia, lee el parámetro `logo` de su ficha, baja la miniatura de 250 px desde Wikimedia (los SVG llegan como PNG) y comprueba que sea una imagen real de más de 1 KB. Guarda autor y licencia (`logo_licencia`) y rechaza un mismo archivo para dos partidos.
 
 `<PartyLogo />` muestra el logo sobre un recuadro claro (`bg-white/95`, `object-contain`); si no hay imagen, o falla, dibuja un **escudo con la sigla** en los colores del partido. Se usa en los encabezados del tablero, en la esquina de los avatares, en el solucionario y en cada fila de Top 10.
 
-**27 de 31 con logo.** Los de *Centro Democrático* (el emblema del hombre con la mano al corazón) y *Alianza Verde* (el logo «Partido Verde» con el girasol) los aportó el usuario; `HINTS.manual` en el script impide que `npm run logos` los sobrescriba. Quedan como escudo con sigla *Opción Ciudadana* (se agregó con los congresistas y su logo aún no se ha buscado con `npm run logos`), *Sí Colombia*, *Colombia Democrática* y *Colombianas y Colombianos por la Paz*: Wikipedia solo enlaza para ellos el logo de «Somos» (su sucesor) o el de otro partido, y no hay logo propio en Commons. Los logos son emblemas de cada organización, usados aquí solo para identificarla; la licencia de cada archivo está en `partyLogos.ts`.
+**27 de 33 con logo.** Los de *Centro Democrático* (el emblema del hombre con la mano al corazón) y *Alianza Verde* (el logo «Partido Verde» con el girasol) los aportó el usuario; `HINTS.manual` en el script impide que `npm run logos` los sobrescriba. Quedan como escudo con sigla *Partido Comunista Colombiano*, *Progresistas* y *Opción Ciudadana* (su logo aún no se ha buscado con `npm run logos`), *Sí Colombia*, *Colombia Democrática* y *Colombianas y Colombianos por la Paz*: Wikipedia solo enlaza para ellos el logo de «Somos» (su sucesor) o el de otro partido, y no hay logo propio en Commons. Los logos son emblemas de cada organización, usados aquí solo para identificarla; el autor y la licencia de cada archivo están en `creditos.ts` y se ven en `#/creditos`.
 
 ## Retratos
 
-`npm run fotos` (`scripts/fetch-official-photos.mjs`) descarga retratos a `public/politicians/` con una cascada: portales oficiales `.gov.co` (Senado, Cámara; Presidencia y ministerios solo con URLs indicadas a mano) → Congreso Visible (Uniandes) → Wikipedia/Wikimedia (agente `PoliticaGridApp/1.0`). Tolera certificados intermedios incompletos **solo** en `.gov.co`. Valida `image/*`, más de 5 KB y proporciones de retrato, y escribe `src/data/photos.ts` (`foto_url`, `foto_fuente`, `foto_origen`). Opciones: `--force`, `--only=id,id`, `--no-wiki`, `--dry`, `--verbose`. La interfaz muestra «Foto: fuente» en el solucionario y cae a las iniciales si no hay foto o falla la carga.
+**Solo se publican fotos con licencia libre comprobable.** `npm run fotos` (`scripts/fetch-official-photos.mjs`) descarga retratos de Wikimedia Commons a `public/politicians/` (agente `PoliticaGridApp/1.0`), valida `image/*`, más de 5 KB y proporciones de retrato, y escribe `src/data/photos.ts` (`foto_url`, `foto_fuente`, `foto_origen`, `foto_archivo`). Después, `npm run creditos` busca el autor y la licencia de cada archivo y escribe `src/data/creditos.ts`; si alguno no tiene licencia libre, falla. `npm run validate` comprueba que ninguna foto quede sin crédito ni sin uso. Opciones: `--force`, `--only=id,id`, `--no-wiki`, `--dry`, `--verbose`. El solucionario muestra autor y licencia; sin foto, o si falla la carga, salen las iniciales.
+
+**Fotos retiradas (28 de diciembre de 2026).** Eran 70. La Cámara (25) y el Senado (9) prohíben reproducir su contenido sin autorización, y Congreso Visible (35) reserva todos los derechos. La otra es una foto de la agencia Colprensa que está en Commons, pero sale de la página de un periódico y su licencia no es creíble. Entre quienes quedaron con iniciales están Gustavo Petro, Iván Cepeda, Paloma Valencia y Miguel Uribe Turbay. Con permiso escrito de esas entidades, `--con-permiso` vuelve a usarlas como fuente. Las 100 que quedan se compararon con su archivo de Commons (contenido, imagen o dimensiones exactas).
 
 Limitaciones: Wikimedia limita (HTTP 429) las descargas de miniaturas, así que el script espera y reintenta, y una pasada completa tarda; las búsquedas en Presidencia y en buscadores no se automatizan (no se eluden bloqueos anti-bot).

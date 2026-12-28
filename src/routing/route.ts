@@ -8,6 +8,7 @@ import { DEFAULT_SETTINGS, type GabineteSettings, type GridSettings, type Top10S
 
 // La ruta vive en el hash, sin servidor ni router:
 //   #/                                              menú principal
+//   #/creditos                                      fuentes, créditos y aviso no oficial
 //   #/grid?tiempo=60&dificultad=normal              Política Grid (partida libre)
 //   #/grid?reto=diario&tiempo=60                    Política Grid (reto diario)
 //   #/top10?categoria=congreso&modo=normal&jugadores=1
@@ -19,6 +20,7 @@ export type GameId = 'grid' | 'top10' | 'gabinete'
 
 export type Route =
   | { page: 'menu' }
+  | { page: 'creditos' }
   | { page: 'grid'; daily: boolean; settings: GridSettings }
   | { page: 'top10'; daily: boolean; settings: Top10Settings }
   | { page: 'gabinete'; daily: boolean; settings: GabineteSettings }
@@ -44,6 +46,8 @@ export function parseHash(hash: string): Route {
   const d = DEFAULT_SETTINGS
 
   switch (path.replace(/^\/+|\/+$/g, '')) {
+    case 'creditos':
+      return { page: 'creditos' }
     case 'grid':
       return {
         page: 'grid',
@@ -81,6 +85,7 @@ export function parseHash(hash: string): Route {
 /** El hash de una ruta (con `#`). En el reto diario solo viajan los ajustes que le aplican. */
 export function routeHash(route: Route): string {
   if (route.page === 'menu') return '#/'
+  if (route.page === 'creditos') return '#/creditos'
   const p = new URLSearchParams()
   if (route.daily) p.set('reto', 'diario')
   if (route.page === 'grid') {

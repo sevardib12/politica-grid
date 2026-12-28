@@ -10,6 +10,11 @@ export function wikipediaUrl(nombre: string): string {
   return `https://es.wikipedia.org/w/index.php?search=${encodeURIComponent(nombre)}&title=Especial%3ABuscar&go=Ir`
 }
 
+/** Página de un archivo en Wikimedia Commons: el original, su autor y su licencia. */
+export function commonsUrl(archivo: string): string {
+  return `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(archivo.replace(/ /g, '_'))}`
+}
+
 /** Abre un aviso prellenado en GitHub para corregir un dato. */
 export function reportarUrl(titulo: string, detalle: string): string {
   const title = encodeURIComponent(`Dato a revisar: ${titulo}`)

@@ -16,7 +16,7 @@ export function WikiLink({ nombre, className = '' }: { nombre: string; className
 }
 
 /** Enlace para avisar de un dato que no cuadra (abre un aviso prellenado en GitHub). */
-export function ReportLink({ href, className = '' }: { href: string; className?: string }) {
+export function ReportLink({ href, texto = '¿Un dato no cuadra? Repórtalo', className = '' }: { href: string; texto?: string; className?: string }) {
   return (
     <a
       href={href}
@@ -24,7 +24,7 @@ export function ReportLink({ href, className = '' }: { href: string; className?:
       rel="noreferrer noopener"
       className={`inline-flex items-center gap-1.5 text-xs font-semibold text-slate-400 underline-offset-2 hover:text-slate-200 hover:underline ${className}`}
     >
-      <TriangleAlert size={13} aria-hidden="true" /> ¿Un dato no cuadra? Repórtalo
+      <TriangleAlert size={13} aria-hidden="true" /> {texto}
     </a>
   )
 }

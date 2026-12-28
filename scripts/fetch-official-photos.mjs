@@ -1,6 +1,9 @@
 #!/usr/bin/env node
 // Descarga retratos de los políticos de la base de datos y los guarda en
-// `public/politicians/`, con una cascada de fuentes:
+// `public/politicians/`. Por defecto usa solo Wikimedia Commons, que da autor y licencia libre de cada imagen
+// (después hay que correr `npm run creditos`). El Senado y la Cámara prohíben reproducir su contenido sin
+// autorización escrita, y Congreso Visible reserva todos los derechos: sus fotos se retiraron en diciembre de 2026.
+// Con permiso de esas entidades, `--con-permiso` activa la cascada completa:
 //
 //   1. Portales oficiales del Estado (.gov.co)
 //        · Senado de la República  → directorio de senadores
@@ -17,6 +20,7 @@
 //   npm run fotos -- --force           # vuelve a descargar todo
 //   npm run fotos -- --only=uribe-velez,petro-urrego
 //   npm run fotos -- --no-wiki         # solo fuentes oficiales y Congreso Visible
+//   npm run fotos -- --con-permiso     # también Senado, Cámara, Congreso Visible y Concejo de Medellín
 //   npm run fotos -- --dry             # no escribe nada
 //   npm run fotos -- --verbose         # explica cada descarte
 
@@ -65,6 +69,8 @@ const opt = (name) => args.find((a) => a.startsWith(`--${name}=`))?.split('=').s
 const FORCE = flag('force')
 const DRY = flag('dry')
 const NO_WIKI = flag('no-wiki')
+/** Fuentes que exigen autorización para reproducir sus fotos: apagadas si no se pide. */
+const CON_PERMISO = flag('con-permiso')
 const VERBOSE = flag('verbose')
 const TRACE = flag('trace') // imprime cada petición con su duración
 const ONLY = opt('only')?.split(',').filter(Boolean)
@@ -478,8 +484,10 @@ async function wikiCandidates(lang, p, names) {
           continue
         }
       }
-      const original = summary.originalimage
-      const thumb = summary.thumbnail
+      // Solo archivos de Commons: los que se alojan en una sola Wikipedia pueden no ser libres.
+      const deCommons = (img) => (img?.source.includes('/wikipedia/commons/') ? img : undefined)
+      const original = deCommons(summary.originalimage)
+      const thumb = deCommons(summary.thumbnail)
       const urls = []
       // Se prefiere el original si es liviano; si no, la miniatura de 500 px (paso admitido por Wikimedia).
       if (original && original.width <= 900) urls.push(original.source)
@@ -493,7 +501,8 @@ async function wikiCandidates(lang, p, names) {
         return []
       }
       const origen = summary.content_urls?.desktop?.page ?? `https://${host}/wiki/${page.key}`
-      return [...new Set(urls)].map((url) => ({ url, fuente: FUENTE.wikimedia, origen, etiqueta: page.title }))
+      const archivo = decodeURIComponent((original ?? thumb).source.replace('/commons/thumb/', '/commons/').split('/commons/')[1].split('/')[2]).replace(/_/g, ' ')
+      return [...new Set(urls)].map((url) => ({ url, fuente: FUENTE.wikimedia, origen, archivo, etiqueta: page.title }))
     }
   }
   return []
@@ -558,6 +567,8 @@ export interface FotoInfo {
   foto_url: string
   foto_fuente: string
   foto_origen?: string
+  /** Archivo de Wikimedia Commons, para buscar su autor y licencia (\`npm run creditos\`). */
+  foto_archivo?: string
 }
 
 export const FOTOS: Record<string, FotoInfo> = {
@@ -576,10 +587,10 @@ async function main() {
   log(`Políticos: ${politicians.length} · por procesar: ${targets.length}${FORCE ? ' (--force)' : ''}`)
 
   log('\nCargando el directorio de senadores…')
-  const senado = await cached('senado', loadSenadoIndex)
+  const senado = CON_PERMISO ? await cached('senado', loadSenadoIndex) : []
   log(`  ${senado.length} senadores con foto en senado.gov.co`)
   log('Cargando el índice de Congreso Visible…')
-  const cvIndex = await cached('congreso-visible', loadCongresoVisibleIndex)
+  const cvIndex = CON_PERMISO ? await cached('congreso-visible', loadCongresoVisibleIndex) : []
   log(`  ${cvIndex.length} congresistas en Congreso Visible\n`)
 
   async function resolve(p) {
@@ -587,24 +598,24 @@ async function main() {
     let hit = null
 
     // 1a. Senado
-    if (p.congreso.senador) {
+    if (CON_PERMISO && p.congreso.senador) {
       const matches = senado.filter((s) => nameMatches(p.nombre, s.name))
       if (matches.length === 1) {
         hit = await tryCandidates(p, [{ url: matches[0].image, fuente: FUENTE.senado, origen: 'https://www.senado.gov.co/index.php/el-senado/senadores' }])
       } else if (matches.length > 1) why(`Senado: ${matches.length} coincidencias para ${p.nombre}`)
     }
     // 1b. Cámara (solo quienes fueron representantes en 2020+)
-    if (!hit && p.congreso.representante_camara && p.decadas_activo.includes('2020s')) {
+    if (CON_PERMISO && !hit && p.congreso.representante_camara && p.decadas_activo.includes('2020s')) {
       hit = await tryCandidates(p, await camaraCandidates(p, names))
     }
     // 1c. Presidencia / Ministerios (páginas indicadas)
-    if (!hit && OFFICIAL_HINTS[p.id]) hit = await tryCandidates(p, await officialHintCandidates(p))
+    if (CON_PERMISO && !hit && OFFICIAL_HINTS[p.id]) hit = await tryCandidates(p, await officialHintCandidates(p))
     // 2. Congreso Visible
-    if (!hit && (p.congreso.senador || p.congreso.representante_camara)) {
+    if (CON_PERMISO && !hit && (p.congreso.senador || p.congreso.representante_camara)) {
       hit = await tryCandidates(p, congresoVisibleCandidates(p, names, cvIndex))
     }
     // 2b. Concejo de Medellín
-    if (!hit && p.territorial.concejal.includes('Medellín')) {
+    if (CON_PERMISO && !hit && p.territorial.concejal.includes('Medellín')) {
       hit = await tryCandidates(p, await concejoMedellinCandidates(p))
     }
     // 3. Wikipedia / Wikimedia (las fichas regionales solo en español: la edición en inglés casi nunca las cubre)
@@ -632,7 +643,7 @@ async function main() {
       if (hit) {
         if (!DRY) {
           const foto_url = await saveImage(p.id, hit.image)
-          fotos[p.id] = { foto_url, foto_fuente: hit.fuente, ...(hit.origen ? { foto_origen: hit.origen } : {}) }
+          fotos[p.id] = { foto_url, foto_fuente: hit.fuente, ...(hit.origen ? { foto_origen: hit.origen } : {}), ...(hit.archivo ? { foto_archivo: hit.archivo } : {}) }
           await persist()
         }
         log(`${tag}  ✓ ${hit.fuente} (${hit.image.w}×${hit.image.h}, ${(hit.image.buffer.length / 1024).toFixed(0)} KB)`)

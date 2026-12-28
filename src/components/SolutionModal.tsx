@@ -1,8 +1,9 @@
 import { Check } from 'lucide-react'
 import { useMemo, useState } from 'react'
+import { CREDITOS_FOTOS } from '../data/creditos.ts'
 import { POLITICIANS_BY_ID } from '../data/politicians.ts'
 import { criterionOrThrow } from '../utils/criteria.ts'
-import { reportarUrl } from '../utils/enlaces.ts'
+import { commonsUrl, reportarUrl } from '../utils/enlaces.ts'
 import { validForCell, type Board } from '../utils/gridGenerator.ts'
 import { ReportLink, WikiLink } from './Enlaces.tsx'
 import { PartyChips, PartyLogo } from './PartyLogo.tsx'
@@ -91,21 +92,17 @@ export function SolutionModal({
                 ) : (
                   <p className="text-xs text-slate-400">Sin partido registrado</p>
                 )}
-                {p.foto_fuente && (
-                  <p className="mt-0.5 text-[10px] text-slate-500">
+                {CREDITOS_FOTOS[p.id] && (
+                  <p className="mt-0.5 text-[11px] text-slate-400">
                     Foto:{' '}
-                    {p.foto_origen ? (
-                      <a
-                        href={p.foto_origen}
-                        target="_blank"
-                        rel="noreferrer noopener"
-                        className="underline-offset-2 hover:text-slate-300 hover:underline"
-                      >
-                        {p.foto_fuente}
-                      </a>
-                    ) : (
-                      p.foto_fuente
-                    )}
+                    <a
+                      href={commonsUrl(CREDITOS_FOTOS[p.id].archivo)}
+                      target="_blank"
+                      rel="noreferrer noopener"
+                      className="underline-offset-2 hover:text-slate-200 hover:underline"
+                    >
+                      {CREDITOS_FOTOS[p.id].autor} · {CREDITOS_FOTOS[p.id].licencia}
+                    </a>
                   </p>
                 )}
               </div>

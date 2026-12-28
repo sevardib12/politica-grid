@@ -1,7 +1,10 @@
 // Validación de la base de datos y del generador de tableros.
 // Uso: npm run validate   (Node ≥ 22 ejecuta TypeScript directamente)
 
+import { readdirSync } from 'node:fs'
 import { POLITICIANS, POLITICOS_TABLERO } from '../src/data/politicians.ts'
+import { CREDITOS_FOTOS, CREDITOS_LOGOS } from '../src/data/creditos.ts'
+import { PARTIES } from '../src/data/parties.ts'
 import { CRITERIA } from '../src/utils/criteria.ts'
 import {
   DIFFICULTIES,
@@ -22,6 +25,16 @@ const fail = (msg: string) => {
 const enBloque = POLITICIANS.length - POLITICOS_TABLERO.length
 console.log(`Políticos: ${POLITICIANS.length} (${POLITICOS_TABLERO.length} de tablero + ${enBloque} en bloque: regionales y congresistas) · Criterios con respuestas: ${CRITERIA.length}`)
 if (POLITICIANS.length < 100) fail('La base de datos debe tener al menos 100 políticos')
+
+// Ninguna imagen se publica sin autor y licencia (ver scripts/fetch-creditos.mjs).
+const conFoto = POLITICIANS.filter((p) => p.foto_url)
+for (const p of conFoto) if (!CREDITOS_FOTOS[p.id]) fail(`${p.id}: foto sin autor ni licencia (corre \`npm run creditos\`)`)
+if (Object.keys(CREDITOS_FOTOS).length !== conFoto.length) fail('Hay créditos de fotos que ya no se usan (corre `npm run creditos`)')
+for (const f of readdirSync(new URL('../public/politicians/', import.meta.url)))
+  if (!conFoto.some((p) => p.foto_url === `/politicians/${f}`)) fail(`public/politicians/${f}: foto publicada que nadie usa`)
+for (const p of PARTIES)
+  if (p.logo_url && !CREDITOS_LOGOS[p.id] && p.logo_fuente !== 'Aportado por el usuario') fail(`${p.id}: logo sin autor ni licencia`)
+console.log(`Imágenes: ${conFoto.length} fotos y ${Object.keys(CREDITOS_LOGOS).length} logos con autor y licencia`)
 
 for (const p of POLITICIANS) {
   if (p.congreso.presidente_senado && !p.congreso.senador) fail(`${p.id}: presidente del Senado sin ser senador`)
