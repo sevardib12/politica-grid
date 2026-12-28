@@ -31,6 +31,8 @@ const AUTOR = {
   'ramos-botero': 'nuestrociclismo.com; obra derivada de Oblongo',
   'restrepo-abondano-jose': 'Usuario 9364837@N06 (Flickr)',
   'zuluaga-oscar-ivan': 'PachoTvOficial (YouTube)',
+  'char-chaljub-arturo': 'Hora724noticias (YouTube)',
+  'torres-pablo-catatumbo': 'Boris Arenas',
   'fuerza-ciudadana': 'Autor desconocido',
   'ad-m19': 'Autor no indicado',
 }
@@ -44,7 +46,13 @@ const limpio = (s) =>
     .replace(/&nbsp;|&#160;/g, ' ')
     .replace(/\s+/g, ' ')
     .trim()
-const autorDe = (id, m) => AUTOR[id] ?? limpio(m.Attribution?.value || m.Artist?.value).replace(/^User:/, '').replace(/_/g, ' ')
+const autorDe = (id, m) => {
+  if (AUTOR[id]) return AUTOR[id]
+  const autor = limpio(m.Attribution?.value || m.Artist?.value)
+  // Fotogramas de YouTube: Commons da la dirección del canal; se muestra su nombre.
+  const canal = autor.match(/^https?:\/\/www\.youtube\.com\/(?:(?:c|user|channel)\/)?@?([\w-]+)$/)
+  return canal ? `${canal[1]} (YouTube)` : autor.replace(/^User:/, '').replace(/_/g, ' ')
+}
 
 async function consultar(host, params) {
   const url = `https://${host}/w/api.php?${new URLSearchParams({ ...params, format: 'json', formatversion: '2' })}`
