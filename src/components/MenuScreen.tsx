@@ -91,7 +91,7 @@ function TarjetonIlustrado() {
               <Escudo sigla="CD" color="#1F3F6E" />
             </span>
             <span className="flex h-[88px] items-center justify-center rounded border-2 border-tinta">
-              <Escudo sigla="PCC" color="#2A62AD" />
+              <Escudo sigla="PC" color="#2A62AD" />
             </span>
             <span className="flex h-[88px] items-center justify-center rounded border-2 border-tinta">
               <Escudo sigla="PH" color="#7C3AED" />

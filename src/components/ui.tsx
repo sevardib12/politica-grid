@@ -63,11 +63,11 @@ export function Marcador({ datos, className = '' }: { datos: DatoMarcador[]; cla
           key={i}
           title={d.title}
           aria-label={d.ariaLabel}
-          className="flex min-w-0 flex-col-reverse justify-end gap-1.5 border-r border-line px-3 py-2.5 last:border-r-0 sm:px-4"
+          className="flex min-w-0 flex-col-reverse justify-end gap-1.5 border-r border-line px-2.5 py-2.5 last:border-r-0 sm:px-4"
         >
-          <dt className="etiqueta truncate text-[10px] text-slate-400 sm:text-[11px]">{d.etiqueta}</dt>
+          <dt className="etiqueta truncate text-[11px] tracking-[0.06em] text-slate-400 [font-stretch:75%] sm:tracking-[0.14em] sm:[font-stretch:100%]">{d.etiqueta}</dt>
           <dd
-            className={`font-display text-[1.9rem] tabular-nums sm:text-[2.6rem] ${TONO_CIFRA[d.tono ?? 'plain']} ${
+            className={`font-display text-[1.9rem] tabular-nums max-[359px]:text-[1.55rem] sm:text-[2.6rem] ${TONO_CIFRA[d.tono ?? 'plain']} ${
               d.urgente ? 'animate-pulse text-bad!' : ''
             }`}
           >

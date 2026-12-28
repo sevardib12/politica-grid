@@ -47,7 +47,7 @@ const BASE: Record<Partido, PartyBase> = {
   'Partido Conservador': {
     id: 'partido-conservador',
     nombre: 'Partido Conservador Colombiano',
-    sigla: 'PCC',
+    sigla: 'PC', // «PCC» es la del Partido Comunista Colombiano
     color_primario: '#2A62AD',
     color_secundario: '#FFFFFF',
   },
@@ -280,3 +280,4 @@ export const PARTY_BY_NAME: ReadonlyMap<string, PartyInfo> = new Map(PARTIES.map
 export const PARTY_BY_ID: ReadonlyMap<string, PartyInfo> = new Map(PARTIES.map((p) => [p.id, p]))
 
 if (PARTY_BY_ID.size !== PARTIES.length) throw new Error('parties.ts: ids de partido duplicados')
+if (new Set(PARTIES.map((p) => p.sigla)).size !== PARTIES.length) throw new Error('parties.ts: dos partidos con la misma sigla')
